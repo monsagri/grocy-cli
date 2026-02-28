@@ -141,66 +141,16 @@ var barcodesDeleteCmd = &cobra.Command{
 	},
 }
 
-var barcodesSearchCmd = &cobra.Command{
-	Use:   "search <query>",
-	Short: "Search OpenFoodFacts by product name",
-	Long: `Search the OpenFoodFacts database by product name. Results include
-the barcode, product name, brand, category, and Nutri-Score.
-
-To add a found product to Grocy, copy its barcode and run:
-  grocy-cli barcodes lookup <barcode> --add`,
-	Example: `  grocy-cli barcodes search "nutella"
-  grocy-cli barcodes search "organic oat milk" --page-size 20`,
-	Args: cobra.ExactArgs(1),
-	RunE: func(cmd *cobra.Command, args []string) error {
-		query := args[0]
-		pageSize, _ := cmd.Flags().GetInt("page-size")
-
-		result, err := client.SearchOpenFoodFacts(query, pageSize)
-		if err != nil {
-			return err
-		}
-
-		if len(result.Products) == 0 {
-			fmt.Println("No products found.")
-			return nil
-		}
-
-		if jsonOutput {
-			return printJSON(result)
-		}
-
-		fmt.Printf("Found %d results (showing %d):\n\n", result.Count, len(result.Products))
-		fmt.Printf("%-15s %-40s %-20s %-25s %s\n", "Barcode", "Name", "Brand", "Category", "Nutri")
-		for _, p := range result.Products {
-			name := truncate(p.ProductName, 40)
-			brand := truncate(p.Brands, 20)
-			category := truncate(p.Categories, 25)
-			nutri := p.NutriscoreGrade
-			if nutri == "" {
-				nutri = "-"
-			}
-			fmt.Printf("%-15s %-40s %-20s %-25s %s\n", p.Code, name, brand, category, nutri)
-		}
-
-		fmt.Printf("\nTo add a product to Grocy: grocy-cli barcodes lookup <barcode> --add\n")
-		return nil
-	},
-}
-
 func init() {
 	rootCmd.AddCommand(barcodesCmd)
 	barcodesCmd.AddCommand(barcodesListCmd)
 	barcodesCmd.AddCommand(barcodesLookupCmd)
 	barcodesCmd.AddCommand(barcodesAddCmd)
 	barcodesCmd.AddCommand(barcodesDeleteCmd)
-	barcodesCmd.AddCommand(barcodesSearchCmd)
 
 	barcodesListCmd.Flags().Int("product-id", 0, "Filter by product ID")
 
 	barcodesLookupCmd.Flags().Bool("add", false, "Automatically add the product to Grocy")
-
-	barcodesSearchCmd.Flags().Int("page-size", 10, "Number of results to return")
 
 	barcodesAddCmd.Flags().Int("product-id", 0, "Product ID")
 	barcodesAddCmd.Flags().String("barcode", "", "Barcode value")

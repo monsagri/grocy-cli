@@ -168,18 +168,3 @@ type ShoppingListItem struct {
 	Done               int     `json:"done,omitempty"`
 	QuID               *int    `json:"qu_id,omitempty"`
 }
-
-type OpenFoodFactsProduct struct {
-	Code            string `json:"code"`
-	ProductName     string `json:"product_name"`
-	Brands          string `json:"brands"`
-	Categories      string `json:"categories"`
-	NutriscoreGrade string `json:"nutriscore_grade"`
-}
-
-type OpenFoodFactsSearchResponse struct {
-	Count    int                    `json:"count"`
-	Page     int                    `json:"page"`
-	PageSize int                    `json:"page_size"`
-	Products []OpenFoodFactsProduct `json:"products"`
-}

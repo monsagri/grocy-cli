@@ -105,8 +105,6 @@ Manage product barcodes and look up products on OpenFoodFacts.
 ```bash
 grocy-cli barcodes list
 grocy-cli barcodes list --product-id 3      # Filter by product
-grocy-cli barcodes search "nutella"         # Search OpenFoodFacts by name
-grocy-cli barcodes search "oat milk" --page-size 20
 grocy-cli barcodes lookup <barcode>         # Look up by barcode via Grocy
 grocy-cli barcodes lookup <barcode> --add   # Look up AND create product in Grocy
 grocy-cli barcodes add --product-id 5 --barcode "5000112637922"
@@ -152,18 +150,6 @@ grocy-cli stock volatile    # Shows due soon, overdue, expired
 grocy-cli stock list        # Check next_due_date column
 ```
 
-### Finding a product by name
-
-```bash
-grocy-cli barcodes search "nutella"                   # Search OpenFoodFacts
-grocy-cli barcodes lookup 3017620422003 --add         # Add found product to Grocy
-grocy-cli stock add <product-id> --amount 1           # Add stock
-```
-
-The search command queries OpenFoodFacts directly by product name and returns
-matching products with their barcodes. Pick the barcode you want and use
-`barcodes lookup <barcode> --add` to create the product in Grocy.
-
 ### Finding a product by barcode
 
 ```bash
@@ -185,6 +171,15 @@ Run `grocy-cli locations list` to get current IDs. Typical setup:
 | Freezer | Frozen items (marked with `is_freezer`) |
 | Pantry | Dry goods, tinned food, sauces, rice, pasta |
 | Supplies | Non-edible items (cleaning products, bags, etc.) |
+
+## OpenFoodFacts Rate Limits
+
+The `barcodes lookup` command calls OpenFoodFacts via Grocy. Respect these
+limits to avoid an IP ban:
+
+- **100 req/min** for barcode lookups (`grocy-cli barcodes lookup`)
+- If importing many items, add brief pauses between barcode lookups to stay
+  well under the limit.
 
 ## Error Handling
 
