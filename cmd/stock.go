@@ -29,7 +29,7 @@ var stockListCmd = &cobra.Command{
 		}
 		fmt.Printf("%-4s %-45s %8s %12s\n", "ID", "Product", "Amount", "Next Due")
 		for _, e := range entries {
-			fmt.Printf("%-4d %-45s %8.0f %12s\n", e.Product.ID, e.Product.Name, e.StockAmount, e.NextDueDate)
+			fmt.Printf("%-4d %-45s %8.0f %12s\n", e.Product.ID, e.Product.Name, e.Amount, e.NextDueDate)
 		}
 		return nil
 	},

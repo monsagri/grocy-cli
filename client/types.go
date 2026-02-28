@@ -1,5 +1,11 @@
 package client
 
+import (
+	"encoding/json"
+	"fmt"
+	"strconv"
+)
+
 type Location struct {
 	ID          int    `json:"id,omitempty"`
 	Name        string `json:"name"`
@@ -51,11 +57,11 @@ type ShoppingLocation struct {
 
 type StockEntry struct {
 	Product        Product  `json:"product"`
-	StockAmount    float64  `json:"stock_amount"`
+	Amount         float64  `json:"amount"`
 	StockValue     float64  `json:"stock_value"`
 	NextDueDate    string   `json:"next_due_date"`
 	ProductID      int      `json:"product_id"`
-	AmountOpened   float64  `json:"stock_amount_opened"`
+	AmountOpened   float64  `json:"amount_opened"`
 	IsAggregated   int      `json:"is_aggregated_amount"`
 	BestBeforeDate string   `json:"best_before_date"`
 	Location       Location `json:"location"`
@@ -85,13 +91,41 @@ type StockTransferRequest struct {
 }
 
 type ExternalBarcodeLookupResponse struct {
-	Name                      string `json:"name"`
-	LocationID                int    `json:"location_id"`
-	QuIDPurchase              int    `json:"qu_id_purchase"`
-	QuIDStock                 int    `json:"qu_id_stock"`
-	QuFactorPurchaseToStock   int    `json:"qu_factor_purchase_to_stock"`
-	Barcode                   string `json:"barcode"`
-	ID                        int    `json:"id,omitempty"`
+	Name                      string   `json:"name"`
+	LocationID                int      `json:"location_id"`
+	QuIDPurchase              int      `json:"qu_id_purchase"`
+	QuIDStock                 int      `json:"qu_id_stock"`
+	QuFactorPurchaseToStock   int      `json:"qu_factor_purchase_to_stock"`
+	Barcode                   string   `json:"barcode"`
+	ID                        FlexInt  `json:"id,omitempty"`
+}
+
+// FlexInt handles JSON values that may be either a number or a string-encoded number.
+// The Grocy API returns some IDs as strings (e.g. "29" instead of 29).
+type FlexInt int
+
+func (fi *FlexInt) UnmarshalJSON(data []byte) error {
+	// Try as int first
+	var n int
+	if err := json.Unmarshal(data, &n); err == nil {
+		*fi = FlexInt(n)
+		return nil
+	}
+	// Try as string
+	var s string
+	if err := json.Unmarshal(data, &s); err == nil {
+		if s == "" {
+			*fi = 0
+			return nil
+		}
+		n, err := strconv.Atoi(s)
+		if err != nil {
+			return fmt.Errorf("FlexInt: cannot parse %q as int", s)
+		}
+		*fi = FlexInt(n)
+		return nil
+	}
+	return fmt.Errorf("FlexInt: cannot unmarshal %s", string(data))
 }
 
 type ProductDetailsResponse struct {
@@ -133,4 +167,19 @@ type ShoppingListItem struct {
 	ShoppingListID     int     `json:"shopping_list_id,omitempty"`
 	Done               int     `json:"done,omitempty"`
 	QuID               *int    `json:"qu_id,omitempty"`
+}
+
+type OpenFoodFactsProduct struct {
+	Code            string `json:"code"`
+	ProductName     string `json:"product_name"`
+	Brands          string `json:"brands"`
+	Categories      string `json:"categories"`
+	NutriscoreGrade string `json:"nutriscore_grade"`
+}
+
+type OpenFoodFactsSearchResponse struct {
+	Count    int                    `json:"count"`
+	Page     int                    `json:"page"`
+	PageSize int                    `json:"page_size"`
+	Products []OpenFoodFactsProduct `json:"products"`
 }
